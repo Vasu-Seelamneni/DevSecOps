@@ -1,50 +1,99 @@
-Steps to configure SSH for git
+# Configure SSH for GitHub
 
-1. Generate Nw SSH Key
+## 1. Generate an SSH Key
+
+Generate an Ed25519 key:
+
+```bash
 ssh-keygen -t ed25519 -C "vasu.seelamneni@gmail.com"
-If your system doesn’t support ED25519:
+```
+
+If your system does not support Ed25519, generate an RSA key instead:
+
+```bash
 ssh-keygen -t rsa -b 4096 -C "vasu.seelamneni@gmail.com"
+```
 
 When prompted:
-File location: press Enter
-(default: ~/.ssh/id_ed25519)
 
-Passphrase: optional (press Enter for none)
+- **File location:** Press Enter to use the default (`~/.ssh/id_ed25519`).
+- **Passphrase:** Optional; press Enter to leave it empty.
 
-This creates two files:
+The command creates a key pair:
 
-File	Purpose
-id_ed25519	Private key (keep safe, never share)
-id_ed25519.pub	Public key (upload to GitHub)
+| File | Purpose |
+| --- | --- |
+| `id_ed25519` | Private key. Keep it safe and never share it. |
+| `id_ed25519.pub` | Public key. Add this to GitHub. |
 
-2. Start the SSH Agent
-Windows (PowerShell):
-eval $(ssh-agent -s)
-ssh-add ~/.ssh/id_ed25519
+For an RSA key, the corresponding files are `id_rsa` and `id_rsa.pub`.
 
-Linux/macOS:
+## 2. Start the SSH Agent
+
+### Windows (PowerShell)
+
+If the OpenSSH Authentication Agent service is disabled, enable it from an elevated PowerShell window:
+
+```powershell
+Set-Service -Name ssh-agent -StartupType Automatic
+```
+
+Then start the agent and add your private key:
+
+```powershell
+Start-Service ssh-agent
+ssh-add $env:USERPROFILE\.ssh\id_ed25519
+```
+
+### Linux or macOS
+
+```bash
 eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
+```
 
-3. Add SSH Key to GitHub
-    Log in to GitHub
-    Go to Settings
-    Select SSH and GPG keys
-    Click New SSH key
-    Copy your public key:
+If you created an RSA key, use its private-key filename instead.
+
+## 3. Add the Public Key to GitHub
+
+Display and copy your public key:
+
+```bash
 cat ~/.ssh/id_ed25519.pub
-    Paste it into GitHub → Save.
+```
 
-4. Test SSH Connection
+Then:
+
+1. Sign in to GitHub and open **Settings**.
+2. Select **SSH and GPG keys**, then choose **New SSH key**.
+3. Paste your public key and save it.
+
+## 4. Test the SSH Connection
+
+```bash
 ssh -T git@github.com
-Hi vasu! You've successfully authenticated, but GitHub does not provide shell access.
+```
 
-5. Configure Git to Use SSH
-    Check current remote:
-    git remote -v
+A successful connection displays a message similar to:
 
-    If you see:
-    https://github.com/username/repo.git
-    Change it to SSH:
+> Hi `username`! You've successfully authenticated, but GitHub does not provide shell access.
 
-    git remote set-url origin git@github.com:username/repo.git
+## 5. Configure the Repository to Use SSH
+
+Check the current remote URL:
+
+```bash
+git remote -v
+```
+
+If the remote uses HTTPS, for example:
+
+```text
+https://github.com/username/repo.git
+```
+
+Change it to the SSH URL:
+
+```bash
+git remote set-url origin git@github.com:username/repo.git
+```
